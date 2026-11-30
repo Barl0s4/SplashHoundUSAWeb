@@ -15,7 +15,9 @@ export default function ServicesPage() {
   return (
     <div className={`flex flex-col min-h-screen ${nunito.className}`}>
       <Header />
-      <Popup />
+
+      {/* AKA Thanksgiving POPUP */}
+      {/* <Popup /> */}
 
       <main id="main-content" className="flex-1">
         <div className="svc-page">
