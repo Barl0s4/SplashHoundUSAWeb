@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Baloo_2 } from "next/font/google";
 import "./globals.css";
 import CookieBanner from "./components/CookieBanner";
+import ScheduleNotice from "./components/ScheduleNotice";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,6 +41,8 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">Skip to main content</a>
         {children}
         <CookieBanner />
+        {/* Shows on every page once the cookie banner has been answered. */}
+        <ScheduleNotice />
       </body>
     </html>
   );

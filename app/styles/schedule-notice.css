@@ -1,0 +1,192 @@
+/* ── Schedule Notice pop-up ──────────────────────────────────
+   Shown after the cookie banner is answered. See
+   app/components/ScheduleNotice.tsx to edit the wording.
+   ─────────────────────────────────────────────────────────── */
+
+.notice-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900; /* above the page, below nothing else we use */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: rgba(15, 39, 68, 0.55);
+  backdrop-filter: blur(2px);
+  overflow-y: auto; /* short screens can still scroll to the card */
+  animation: noticeFade 0.2s ease-out;
+}
+
+.notice-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  padding: 28px 26px 20px;
+  background: #eaf4fd;
+  border: 3px solid #1b4f8a;
+  border-radius: 20px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  animation: noticeIn 0.25s ease-out;
+}
+
+/* ── Close button ── */
+.notice-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+  color: #1b4f8a;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.notice-close:hover,
+.notice-close:focus-visible {
+  background: rgba(27, 79, 138, 0.14);
+}
+
+/* ── Logo ── */
+.notice-logo-wrap {
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  margin: 4px auto 18px;
+  max-width: 290px;
+}
+
+.notice-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── "Attention" pill ── */
+.notice-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 auto 14px;
+  padding: 7px 20px;
+  background: #fde3b0;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #14365c;
+}
+
+.notice-eyebrow-text {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ── Headline ── */
+.notice-title {
+  margin: 0 0 4px;
+  font-size: 2.1rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: #14365c;
+}
+
+.notice-subtitle {
+  margin: 0 0 18px;
+  font-size: 1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #3b7fc4;
+}
+
+/* ── Day rows ── */
+.notice-days {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.notice-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 12px;
+  background: #fff;
+  border: 2px solid #c3ddf3;
+  border-radius: 14px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.notice-day-date {
+  color: #14365c;
+  text-transform: uppercase;
+}
+.notice-day-dash { color: #14365c; }
+.notice-day-time { color: #3b7fc4; }
+
+/* ── Paw footer ── */
+.notice-paws {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.4em;
+  opacity: 0.45;
+}
+
+/* ── Phones ── */
+@media (max-width: 480px) {
+  .notice-overlay { padding: 16px 12px; }
+
+  .notice-card {
+    padding: 24px 18px 16px;
+    border-radius: 16px;
+  }
+
+  .notice-logo-wrap { max-width: 215px; margin-bottom: 14px; }
+
+  .notice-eyebrow {
+    font-size: 0.9rem;
+    padding: 6px 15px;
+    gap: 8px;
+  }
+
+  .notice-title { font-size: 1.6rem; }
+  .notice-subtitle { font-size: 0.85rem; margin-bottom: 14px; }
+
+  .notice-day {
+    font-size: 1rem;
+    padding: 12px 10px;
+    gap: 6px;
+  }
+}
+
+/* ── Animation ── */
+@keyframes noticeFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes noticeIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice-overlay,
+  .notice-card { animation: none; }
+}
