@@ -1,34 +1,36 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { useSearchParams } from "next/navigation";
 
-import { requestLoginLink, devInstantSignIn } from "./actions.ts";
-import { initialLoginState } from "./state.ts";
+import { signIn } from "./actions.ts";
 
-const LINK_ERRORS: Record<string, string> = {
-  missing: "That sign-in link was incomplete. Please request a new one.",
-  notallowed: "That address is not on the allowlist, so it cannot sign in.",
-  invalid: "That sign-in link has already been used or has expired. Please request a new one.",
+const ERRORS: Record<string, string> = {
+  notallowed: "That address cannot sign in. Check the spelling, or ask for it to be added.",
 };
 
-export default function LoginForm({ allowInstant = false }: { allowInstant?: boolean }) {
-  const [state, formAction, pending] = useActionState(requestLoginLink, initialLoginState);
-  const linkError = LINK_ERRORS[useSearchParams().get("error") ?? ""];
+/** Separate component so useFormStatus can read the enclosing form's state. */
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button type="submit" className="adm-btn" disabled={pending} style={{ width: "100%" }}>
+      {pending ? "Signing in…" : "Sign in"}
+    </button>
+  );
+}
+
+export default function LoginForm() {
+  const error = ERRORS[useSearchParams().get("error") ?? ""];
 
   return (
-    <form action={formAction}>
+    <form action={signIn}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="adm-login-logo" src="/images/Logo_Version2.png" alt="Splash Hound USA" />
 
       <h1 className="adm-h1">Sign in</h1>
-      <p className="adm-lede">
-        Enter your email and we will send you a link that signs you in. There is no password to
-        remember.
-      </p>
+      <p className="adm-lede">Enter your email address to open the site editor.</p>
 
-      {linkError && !state.message && <p className="adm-err">{linkError}</p>}
-      {state.message && <p className={state.ok ? "adm-ok" : "adm-err"}>{state.message}</p>}
+      {error && <p className="adm-err">{error}</p>}
 
       <label className="adm-field">
         <span className="adm-label">Email address</span>
@@ -38,32 +40,12 @@ export default function LoginForm({ allowInstant = false }: { allowInstant?: boo
           name="email"
           autoComplete="email"
           required
-          disabled={pending}
+          autoFocus
           placeholder="you@example.com"
         />
       </label>
 
-      <button type="submit" className="adm-btn" disabled={pending} style={{ width: "100%" }}>
-        {pending ? "Sending…" : "Email me a sign-in link"}
-      </button>
-
-      {/* Local development only. The action refuses to run in production even
-          if this button were somehow submitted. */}
-      {allowInstant && (
-        <>
-          <button
-            type="submit"
-            formAction={devInstantSignIn}
-            className="adm-btn adm-btn-quiet"
-            style={{ width: "100%", marginTop: "0.6rem" }}
-          >
-            Skip the email — sign in now
-          </button>
-          <p className="adm-hint" style={{ textAlign: "center" }}>
-            Development only. On the live site the emailed link is required.
-          </p>
-        </>
-      )}
+      <SubmitButton />
     </form>
   );
 }

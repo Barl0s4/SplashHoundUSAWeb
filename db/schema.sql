@@ -30,16 +30,10 @@ create table if not exists content_history (
 create index if not exists content_history_key_saved_at_idx
   on content_history (key, saved_at desc);
 
--- Magic-link sign-in. Only the SHA-256 of each token is stored, so a copy of this
--- table does not let anyone sign in.
-create table if not exists login_tokens (
-  token_hash text        primary key,
-  email      text        not null,
-  created_at timestamptz not null default now(),
-  expires_at timestamptz not null,
-  used_at    timestamptz
-);
-
--- Supports both the single-use lookup and the per-email rate limit.
-create index if not exists login_tokens_email_created_at_idx
-  on login_tokens (email, created_at desc);
+-- Sign-in needs no table. An allowlisted email address signs in directly and the
+-- session lives in a signed cookie, so there is nothing here to store.
+--
+-- An earlier magic-link version of this app created a `login_tokens` table. If
+-- your database still has it, it is unused and can be dropped:
+--
+--   drop table if exists login_tokens;

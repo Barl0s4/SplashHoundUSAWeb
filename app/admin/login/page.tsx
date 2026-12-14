@@ -23,7 +23,7 @@ export default async function LoginPage() {
     <div className="adm-login">
       <div className="adm-login-card">
         <Suspense fallback={null}>
-          <LoginForm allowInstant={process.env.NODE_ENV !== "production"} />
+          <LoginForm />
         </Suspense>
       </div>
     </div>
