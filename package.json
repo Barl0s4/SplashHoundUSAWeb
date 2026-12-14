@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "TZ=UTC node --experimental-strip-types --test tests/*.test.mts",
-    "db:setup": "node --env-file=.env.local --experimental-strip-types db/seed.mts"
+    "db:setup": "node --env-file=.env.local --experimental-strip-types db/seed.mts",
+    "admin": "node --env-file=.env.local --experimental-strip-types db/admin.mts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
