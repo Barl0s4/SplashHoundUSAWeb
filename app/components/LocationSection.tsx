@@ -1,7 +1,11 @@
-import { hours, specialHours } from "../data/hours";
 import MapEmbed from "./MapEmbed";
+import { readContent } from "../lib/content.ts";
+import { formatClosureDate, formatDayHours, upcomingClosures } from "../lib/hours.ts";
 
-export default function LocationSection() {
+export default async function LocationSection() {
+  const { data: hours } = await readContent("hours");
+  const closures = upcomingClosures(hours);
+
   return (
     <>
       {/* Reverse wave — transitions from dark reviews section back to light */}
@@ -30,26 +34,36 @@ export default function LocationSection() {
             <h2 className="location-title">Hours</h2>
             <table className="hours-table">
               <tbody>
-                {hours.map(({ day, time }) => (
-                  <tr key={day} className={`hours-row${time === "Closed" ? " hours-closed" : ""}`}>
-                    <td className="hours-day">{day}</td>
-                    <td className="hours-time">{time}</td>
+                {hours.week.map((day) => (
+                  <tr
+                    key={day.day}
+                    className={`hours-row${day.is_closed ? " hours-closed" : ""}`}
+                  >
+                    <td className="hours-day">{day.day}</td>
+                    <td className="hours-time">{formatDayHours(day)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
-            <h3 className="special-hours-title">Upcoming Special Hours</h3>
-            <table className="hours-table">
-              <tbody>
-                {specialHours.map(({ date, time }) => (
-                  <tr key={date} className={`hours-row${time === "Closed" ? " hours-closed" : ""}`}>
-                    <td className="hours-day">{date}</td>
-                    <td className="hours-time">{time}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {closures.length > 0 && (
+              <>
+                <h3 className="special-hours-title">Upcoming Special Hours</h3>
+                <table className="hours-table">
+                  <tbody>
+                    {closures.map((closure) => (
+                      <tr
+                        key={closure.on}
+                        className={`hours-row${closure.is_closed ? " hours-closed" : ""}`}
+                      >
+                        <td className="hours-day">{formatClosureDate(closure.on)}</td>
+                        <td className="hours-time">{formatDayHours(closure)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            )}
           </div>
 
         </div>

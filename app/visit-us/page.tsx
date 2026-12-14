@@ -4,7 +4,14 @@ import "../styles/visit.css";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import MapEmbed from "../components/MapEmbed";
-import { hours, specialHours, ThanksgivingHours } from "../data/hours";
+import { readContent } from "../lib/content.ts";
+import {
+  activeOverride,
+  formatClosureDate,
+  formatDateRangeShort,
+  formatDayHours,
+  upcomingClosures,
+} from "../lib/hours.ts";
 
 export const metadata = {
   title: "Visit Us — Splash Hound USA",
@@ -12,11 +19,17 @@ export const metadata = {
 
 const nunito = Nunito({ subsets: ["latin"], weight: ["400", "700", "800"] });
 
-// ThanksgivingHours
-const specialDays = ["Wed", "Sat"];
-// ^^^^^^^^^^
+export default async function VisitPage() {
+  const { data: hours } = await readContent("hours");
 
-export default function VisitPage() {
+  // Temporary hours, if any block covers today. This replaces commenting a
+  // block of JSX in and out and hand-editing a `specialDays` array.
+  const override = activeOverride(hours);
+
+  // Only closures that are still ahead of us, so past ones stop advertising
+  // themselves the way the old hardcoded list did.
+  const closures = upcomingClosures(hours);
+
   return (
     <div className={`flex flex-col min-h-screen ${nunito.className}`}>
       <Header />
@@ -62,46 +75,60 @@ export default function VisitPage() {
             {/* ── Info ── */}
             <div className="vis-info-col">
 
-
-              {/* Thankgivinghours */}
-              {/* <div className="vis-card-special">
-                <p className="vis-card-title-special">Thanksgiving Hours 11/23 - 11/28</p>
-                <table className="vis-hours-table">
-                  <tbody>
-                    {ThanksgivingHours.map(({ day, time }) => (
-
-                      <tr key={day} className={`vis-hours-row${time === "Closed" ? " vis-hours-closed" : ""}${specialDays.includes(day) ? " vis-hours-highlight" : ""}`}>
-                        <td className="vis-hours-day">{day}</td>
-                        <td className="vis-hours-time">{time}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div> */}
+              {/* Temporary hours — appears on its own while the block is active,
+                  then disappears without anyone touching the code. */}
+              {override && (
+                <div className="vis-card-special">
+                  <p className="vis-card-title-special">
+                    {override.label} {formatDateRangeShort(override.starts_on, override.ends_on)}
+                  </p>
+                  <table className="vis-hours-table">
+                    <tbody>
+                      {override.week.map((day) => (
+                        <tr
+                          key={day.day}
+                          className={`vis-hours-row${day.is_closed ? " vis-hours-closed" : ""}${
+                            override.highlight_days.includes(day.day) ? " vis-hours-highlight" : ""
+                          }`}
+                        >
+                          <td className="vis-hours-day">{day.day}</td>
+                          <td className="vis-hours-time">{formatDayHours(day)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
 
               {/* Hours */}
               <div className="vis-card">
                 <p className="vis-card-title">Hours</p>
                 <table className="vis-hours-table">
                   <tbody>
-                    {hours.map(({ day, time }) => (
-                      <tr key={day} className={`vis-hours-row${time === "Closed" ? " vis-hours-closed" : ""}`}>
-                        <td className="vis-hours-day">{day}</td>
-                        <td className="vis-hours-time">{time}</td>
+                    {hours.week.map((day) => (
+                      <tr
+                        key={day.day}
+                        className={`vis-hours-row${day.is_closed ? " vis-hours-closed" : ""}`}
+                      >
+                        <td className="vis-hours-day">{day.day}</td>
+                        <td className="vis-hours-time">{formatDayHours(day)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
 
-                {specialHours.length > 0 && (
+                {closures.length > 0 && (
                   <>
                     <p className="vis-special-title">Upcoming Special Hours</p>
                     <table className="vis-hours-table">
                       <tbody>
-                        {specialHours.map(({ date, time }) => (
-                          <tr key={date} className={`vis-hours-row${time === "Closed" ? " vis-hours-closed" : ""}`}>
-                            <td className="vis-hours-day">{date}</td>
-                            <td className="vis-hours-time">{time}</td>
+                        {closures.map((closure) => (
+                          <tr
+                            key={closure.on}
+                            className={`vis-hours-row${closure.is_closed ? " vis-hours-closed" : ""}`}
+                          >
+                            <td className="vis-hours-day">{formatClosureDate(closure.on)}</td>
+                            <td className="vis-hours-time">{formatDayHours(closure)}</td>
                           </tr>
                         ))}
                       </tbody>

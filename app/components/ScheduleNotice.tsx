@@ -1,51 +1,51 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import "../styles/schedule-notice.css";
+import NoticeCardBody, { type ScheduleNoticeData } from "./NoticeCardBody";
 
-/* ───────────────────────────────────────────────────────────────
-   EDIT THE NOTICE HERE
+/*
+  The notice content now comes from the database, edited at /admin. The server
+  decides whether it is live at all (enabled, plus its show-from / show-until
+  dates), so if this component is rendered it is meant to be seen.
 
-   ENABLED    → set to false to turn the pop-up off completely.
-   NOTICE_ID  → change this string ANY time you edit the notice.
-                It is what remembers "this person already saw it",
-                so a new id makes the pop-up show up again.
-   NOTICE     → the words on the card. Add or remove lines in
-                `days` and the card resizes itself.
-   ─────────────────────────────────────────────────────────────── */
-const ENABLED = true;
-const NOTICE_ID = "limited-schedule-2026-12-18";
+  `version` is the row's last-saved timestamp. It is the dismissal key, which
+  means editing the notice automatically shows it again to people who had
+  already closed it — the job the old hand-edited NOTICE_ID string did.
+*/
 
-const NOTICE = {
-  eyebrow: "Attention",
-  title: "Limited Schedule",
-  subtitle: "Fri 12/18 and Sat 12/19",
-  days: [
-    { date: "12/18 Fri", time: "10:30 AM – 4:00 PM" },
-    { date: "12/19 Sat", time: "12:00 PM – 5:00 PM" },
-  ],
-};
-
-/* ─────────────────────────────────────────────────────────────── */
-
-// Where we remember a dismissal. sessionStorage, so the notice comes
-// back on their next visit but not on every page click in this one.
-const DISMISS_KEY = `splash-notice-dismissed:${NOTICE_ID}`;
+export type { ScheduleNoticeData };
 
 // Must match what CookieBanner writes / fires.
 const COOKIE_KEY = "splash-cookie-consent";
 const COOKIE_EVENT = "splash-cookie-update";
 
-export default function ScheduleNotice() {
+export default function ScheduleNotice({
+  notice,
+  version,
+}: {
+  notice: ScheduleNoticeData;
+  version: string;
+}) {
+  // The notice belongs to the storefront. /admin inherits the root layout,
+  // so without this it would pop up over the editor as well.
+  const pathname = usePathname();
+  const onAdmin = pathname?.startsWith("/admin") ?? false;
+
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocused = useRef<HTMLElement | null>(null);
 
+  // sessionStorage, so the notice comes back on their next visit but not on
+  // every page click in this one.
+  const dismissKey = useMemo(() => `splash-notice-dismissed:${version}`, [version]);
+
   // Cookies first, then this notice: if the cookie banner has not been
   // answered yet we sit and wait for it instead of stacking on top of it.
   useEffect(() => {
-    if (!ENABLED) return;
-    if (sessionStorage.getItem(DISMISS_KEY)) return;
+    if (onAdmin) return;
+    if (sessionStorage.getItem(dismissKey)) return;
 
     if (localStorage.getItem(COOKIE_KEY)) {
       setOpen(true);
@@ -55,12 +55,12 @@ export default function ScheduleNotice() {
     const show = () => setOpen(true);
     window.addEventListener(COOKIE_EVENT, show);
     return () => window.removeEventListener(COOKIE_EVENT, show);
-  }, []);
+  }, [dismissKey, onAdmin]);
 
   const close = useCallback(() => {
-    sessionStorage.setItem(DISMISS_KEY, "1");
+    sessionStorage.setItem(dismissKey, "1");
     setOpen(false);
-  }, []);
+  }, [dismissKey]);
 
   // While it is open: Esc closes it, the page behind it stops scrolling,
   // and focus moves to the X (and back again on close).
@@ -85,7 +85,7 @@ export default function ScheduleNotice() {
     };
   }, [open, close]);
 
-  if (!open) return null;
+  if (!open || onAdmin) return null;
 
   return (
     <div
@@ -111,40 +111,8 @@ export default function ScheduleNotice() {
           &times;
         </button>
 
-        <div className="notice-logo-wrap">
-          <img
-            src="/images/SplashHoundUSALogo.jpeg"
-            alt="Splash Hound USA — Dog Wash &amp; Pet Supply"
-            className="notice-logo"
-          />
-        </div>
+        <NoticeCardBody notice={notice} onLinkClick={close} />
 
-        <p className="notice-eyebrow">
-          <span aria-hidden="true">🐾</span>
-          <span className="notice-eyebrow-text">{NOTICE.eyebrow}</span>
-          <span aria-hidden="true">🐾</span>
-        </p>
-
-        <h2 id="notice-title" className="notice-title">
-          {NOTICE.title}
-        </h2>
-        <p className="notice-subtitle">{NOTICE.subtitle}</p>
-
-        <ul className="notice-days">
-          {NOTICE.days.map((d) => (
-            <li key={d.date} className="notice-day">
-              <span className="notice-day-date">{d.date}</span>
-              <span className="notice-day-dash" aria-hidden="true">
-                —
-              </span>
-              <span className="notice-day-time">{d.time}</span>
-            </li>
-          ))}
-        </ul>
-
-        <p className="notice-paws" aria-hidden="true">
-          🐾 🐾 🐾
-        </p>
       </div>
     </div>
   );
