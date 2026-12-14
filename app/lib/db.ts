@@ -49,13 +49,4 @@ export const SCHEMA_STATEMENTS: string[] = [
    )`,
   `create index if not exists content_history_key_saved_at_idx
      on content_history (key, saved_at desc)`,
-  `create table if not exists login_tokens (
-     token_hash text        primary key,
-     email      text        not null,
-     created_at timestamptz not null default now(),
-     expires_at timestamptz not null,
-     used_at    timestamptz
-   )`,
-  `create index if not exists login_tokens_email_created_at_idx
-     on login_tokens (email, created_at desc)`,
 ];

@@ -13,6 +13,7 @@ import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 
 import { isAllowedEmail } from "./admins.ts";
+import { normalizeSecret, sessionSecretProblem } from "./sessionSecret.ts";
 
 export const SESSION_COOKIE = "splash_admin_session";
 const MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
@@ -20,14 +21,14 @@ const MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 export type Session = { email: string };
 
 function secret(): Uint8Array {
-  const value = process.env.SESSION_SECRET;
-  if (!value || value.length < 32) {
+  const problem = sessionSecretProblem(process.env.SESSION_SECRET);
+  if (problem) {
     throw new Error(
-      "SESSION_SECRET must be set to at least 32 characters. Generate one with: " +
+      `${problem} Generate one with: ` +
         "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\"",
     );
   }
-  return new TextEncoder().encode(value);
+  return new TextEncoder().encode(normalizeSecret(process.env.SESSION_SECRET));
 }
 
 export async function createSession(email: string): Promise<void> {
@@ -58,9 +59,9 @@ export async function readSession(): Promise<Session | null> {
     const email = typeof payload.email === "string" ? payload.email : null;
 
     // Re-checked on every request, not just at sign-in: taking an address out of
-    // ADMIN_EMAILS locks that person out immediately, even though their cookie
+    // the account list locks that person out immediately, even though their cookie
     // is still cryptographically valid.
-    if (!email || !isAllowedEmail(email)) return null;
+    if (!email || !(await isAllowedEmail(email))) return null;
 
     return { email };
   } catch {

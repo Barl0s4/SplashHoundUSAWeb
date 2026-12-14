@@ -13,6 +13,7 @@
  */
 
 import type {
+  AdminsContent,
   BusinessContent,
   HoursContent,
   NoticeContent,
@@ -238,9 +239,17 @@ export const defaultBusiness: BusinessContent = {
   last_call_note: "Last call is 30 minutes before closing.",
 };
 
+/**
+ * Empty on purpose. This is also the fallback when the database cannot be read,
+ * which makes sign-in fail closed: no accounts means nobody gets in, rather
+ * than a database outage letting everyone through.
+ */
+const defaultAdmins: AdminsContent = { people: [] };
+
 export const DEFAULTS = {
   hours: defaultHours,
   notice: defaultNotice,
   prices: defaultPrices,
   business: defaultBusiness,
+  admins: defaultAdmins,
 } as const;

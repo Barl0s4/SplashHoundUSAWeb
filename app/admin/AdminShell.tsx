@@ -8,6 +8,7 @@ const TABS = [
   { href: "/admin/hours", label: "Hours" },
   { href: "/admin/notice", label: "Pop-up notice" },
   { href: "/admin/prices", label: "Prices" },
+  { href: "/admin/people", label: "Who can sign in" },
 ] as const;
 
 export default function AdminShell({

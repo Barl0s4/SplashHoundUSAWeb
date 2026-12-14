@@ -457,3 +457,33 @@ main.adm-root,
   margin: 0;
   max-width: 24rem;
 }
+
+/* ── Who can sign in ── */
+
+.adm-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  margin-top: 0.6rem;
+  border: 1px solid var(--adm-line);
+  border-radius: 0.6rem;
+  background: var(--adm-panel);
+}
+
+.adm-person .adm-field {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+/* On a phone each field takes the full width and Remove sits under them. */
+@media (max-width: 34rem) {
+  .adm-person .adm-field {
+    flex-basis: 100%;
+  }
+
+  .adm-person > .adm-btn {
+    width: 100%;
+  }
+}

@@ -216,11 +216,25 @@ export const businessSchema = z.object({
 
 /* ── The key → schema registry ─────────────────────────────────────────── */
 
+/**
+ * Who may sign in. Stored in the database rather than the environment so that
+ * adding a person is a save, not a redeploy of the whole site.
+ */
+export const adminPersonSchema = z.object({
+  email: z.email("That is not an email address."),
+  label: z.string().trim().max(60).default(""),
+});
+
+export const adminsSchema = z.object({
+  people: z.array(adminPersonSchema).max(20).default([]),
+});
+
 export const contentSchemas = {
   hours: hoursSchema,
   notice: noticeSchema,
   prices: pricesSchema,
   business: businessSchema,
+  admins: adminsSchema,
 } as const;
 
 export type ContentKey = keyof typeof contentSchemas;
@@ -229,6 +243,8 @@ export const CONTENT_KEYS = Object.keys(contentSchemas) as ContentKey[];
 export type HoursContent = z.infer<typeof hoursSchema>;
 export type NoticeContent = z.infer<typeof noticeSchema>;
 export type PricesContent = z.infer<typeof pricesSchema>;
+export type AdminsContent = z.infer<typeof adminsSchema>;
+export type AdminPerson = z.infer<typeof adminPersonSchema>;
 export type BusinessContent = z.infer<typeof businessSchema>;
 
 export type ContentOf<K extends ContentKey> = z.infer<(typeof contentSchemas)[K]>;
