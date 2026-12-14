@@ -141,6 +141,27 @@
 .notice-day-time { color: #3b7fc4; }
 
 /* ── Paw footer ── */
+/* Optional call-to-action link, set from /admin. Hidden unless the notice
+   has both a link target and a label. */
+.notice-link-wrap {
+  margin: 0 0 14px;
+}
+
+.notice-link {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: #2E5FD9;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.notice-link:hover {
+  background: #2449a8;
+}
+
 .notice-paws {
   margin: 0;
   font-size: 0.95rem;

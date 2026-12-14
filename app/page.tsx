@@ -3,18 +3,26 @@ import "./styles/shared.css";
 import "./styles/home.css";
 import Footer from "./components/Footer";
 import Header from "./components/Header";
-import Popup from "./components/Popup";
+import { readContent } from "./lib/content.ts";
+import { formatPrice } from "./lib/prices.ts";
 
 const nunito = Nunito({ subsets: ["latin"], weight: ["400", "700", "900"] });
 
-export default function Page() {
+export default async function Page() {
+  const { data: prices } = await readContent("prices");
+  // Keyed by id so these sentences follow whatever /admin stores. This is the
+  // fan-out the admin exists to remove: the same two numbers also appear on
+  // the prices and services pages.
+  const byId = new Map(prices.services.map((s) => [s.id, s]));
+  const selfServeFrom = byId.get("self-serve")?.price_from;
+  const fullServeFrom = byId.get("full-serve")?.price_from;
+  const special = prices.weekly_special;
+
   return (
     <div className={`flex flex-col min-h-screen ${nunito.className}`}>
 
       <Header />
       
-      {/* AKA Thanksgiving POPUP */}
-      {/* <Popup /> */}
 
       <main id="main-content" className="flex-1">
 
@@ -78,12 +86,22 @@ export default function Page() {
                 <a href="/services" className="card">
                   <div className="card-badge card-badge-blue">🐾</div>
                   <h2 className="card-title">Our Services</h2>
-                  <p className="card-body">Self-serve from $18 or full-serve from $35 — walk-ins welcome.</p>
+                  <p className="card-body">
+                    {selfServeFrom !== undefined && fullServeFrom !== undefined
+                      ? `Self-serve from ${formatPrice(selfServeFrom)} or full-serve from ${formatPrice(
+                          fullServeFrom,
+                        )} \u2014 walk-ins welcome.`
+                      : "Walk-ins welcome."}
+                  </p>
                 </a>
                 <a href="/prices" className="card">
                   <div className="card-badge card-badge-peach">$</div>
                   <h2 className="card-title">Prices &amp; Specials</h2>
-                  <p className="card-body">Transparent pricing plus weekly deals like Manicure Monday.</p>
+                  <p className="card-body">
+                    {special.enabled && special.title
+                      ? `Transparent pricing plus weekly deals like ${special.title}.`
+                      : "Transparent pricing plus weekly deals."}
+                  </p>
                 </a>
               </div>
             </div>

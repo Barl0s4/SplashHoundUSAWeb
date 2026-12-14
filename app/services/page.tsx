@@ -3,7 +3,8 @@ import "../styles/shared.css";
 import "../styles/services.css";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import Popup from "../components/Popup";
+import { readContent } from "../lib/content.ts";
+import { startingAtText } from "../lib/prices.ts";
 
 export const metadata = {
   title: "Our Services — Splash Hound USA",
@@ -11,13 +12,18 @@ export const metadata = {
 
 const nunito = Nunito({ subsets: ["latin"], weight: ["400", "700", "800"] });
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const { data: prices } = await readContent("prices");
+  // Keyed by id so the pills follow whatever /admin stores, rather than
+  // repeating a number that also lives on the prices and home pages.
+  const byId = new Map(prices.services.map((s) => [s.id, s]));
+  const selfServe = byId.get("self-serve");
+  const fullServe = byId.get("full-serve");
+
   return (
     <div className={`flex flex-col min-h-screen ${nunito.className}`}>
       <Header />
 
-      {/* AKA Thanksgiving POPUP */}
-      {/* <Popup /> */}
 
       <main id="main-content" className="flex-1">
         <div className="svc-page">
@@ -35,7 +41,9 @@ export default function ServicesPage() {
               />
             </div>
             <div className="svc-info-col">
-              <div className="svc-pill-blue">STARTING AT $18</div>
+              {selfServe && (
+                <div className="svc-pill-blue">{startingAtText(selfServe.price_from)}</div>
+              )}
               <h2 className="svc-title">Self-Serve Wash</h2>
               <p className="svc-desc">
                 Use our tubs, towels &amp; dryers — no appointment needed. Just walk in!
@@ -61,7 +69,9 @@ export default function ServicesPage() {
               />
             </div>
             <div className="svc-info-col">
-              <div className="svc-pill-orange">STARTING AT $35</div>
+              {fullServe && (
+                <div className="svc-pill-orange">{startingAtText(fullServe.price_from)}</div>
+              )}
               <h2 className="svc-title">Full-Serve Wash</h2>
               <p className="svc-desc">
                 We handle everything — bath, dry, brush, and nails.
