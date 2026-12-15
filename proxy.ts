@@ -16,7 +16,7 @@ const SESSION_COOKIE = "splash_admin_session";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // The sign-in screen and its verify route must stay reachable.
+  // The sign-in screen must stay reachable.
   if (pathname.startsWith("/admin/login")) return NextResponse.next();
 
   if (!request.cookies.has(SESSION_COOKIE)) {
