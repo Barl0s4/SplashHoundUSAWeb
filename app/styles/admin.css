@@ -281,13 +281,23 @@ main.adm-root,
 
 .adm-day {
   display: grid;
-  grid-template-columns: 3.5rem 1fr auto;
+  /* Hug the left: a time field does not need to stretch to fill the row. */
+  grid-template-columns: 3.5rem auto auto;
+  justify-content: start;
   gap: 0.6rem;
   align-items: center;
   padding: 0.6rem;
   border: 1px solid var(--adm-line);
   border-radius: 0.6rem;
   background: #fbfcfe;
+}
+.adm-day-times .adm-input {
+  /* Cap the width so a time field does not sprawl, but let it shrink below
+     that on a narrow screen instead of pushing the row out of its card.
+     min-width: 0 is what allows a flex item to go under its intrinsic size. */
+  width: auto;
+  flex: 0 1 10rem;
+  min-width: 0;
 }
 
 .adm-day-name {
@@ -299,6 +309,9 @@ main.adm-root,
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  /* A grid item defaults to min-width: auto and will not shrink below its
+     content, which pushed this row out of its card on a phone. */
+  min-width: 0;
 }
 
 .adm-day-times .adm-select {
@@ -484,6 +497,123 @@ main.adm-root,
   }
 
   .adm-person > .adm-btn {
+    width: 100%;
+  }
+}
+
+
+/* ── A temporary-hours block ──────────────────────────────────────────────
+   One holiday week is a seven-day grid about 800px tall. Two of them push
+   everything below off the screen, so each one collapses to a single line
+   naming it and its dates. The inputs stay mounted while collapsed — the
+   saved payload comes from React state, not from the DOM — so folding a
+   block away never discards what is typed in it. */
+.adm-block {
+  border: 1px solid var(--adm-line);
+  border-radius: 0.75rem;
+  background: #fff;
+  margin-bottom: 0.6rem;
+}
+.adm-block[open] {
+  box-shadow: 0 1px 3px rgb(17 22 29 / 0.06);
+}
+.adm-block-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+/* Safari still draws its own triangle without this. */
+.adm-block-summary::-webkit-details-marker {
+  display: none;
+}
+.adm-block-summary:hover {
+  background: #f7f9fc;
+}
+.adm-block-summary:focus-visible {
+  outline: 3px solid rgba(31, 122, 224, 0.4);
+  outline-offset: -2px;
+}
+.adm-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.65rem;
+  min-width: 0;
+}
+.adm-block-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+.adm-block-dates {
+  color: var(--adm-muted);
+  font-size: 0.87rem;
+}
+/* A chevron, rotated when the block is open. */
+.adm-block-toggle {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--adm-muted);
+  border-bottom: 2px solid var(--adm-muted);
+  transform: rotate(45deg);
+  transform-origin: center;
+  margin-right: 0.2rem;
+  transition: transform 0.15s ease;
+}
+.adm-block[open] > .adm-block-summary .adm-block-toggle {
+  transform: rotate(-135deg);
+}
+.adm-block-body {
+  padding: 0 1rem 1rem;
+  border-top: 1px solid var(--adm-line);
+  margin-top: -1px;
+  padding-top: 1rem;
+}
+.adm-block-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+.adm-block-fields .adm-field {
+  flex: 1 1 9rem;
+  margin-bottom: 0;
+}
+.adm-block-fields .adm-field-wide {
+  flex: 2 1 12rem;
+}
+.adm-block-highlight {
+  margin-top: 0.9rem;
+}
+.adm-block-highlight .adm-hint {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+.adm-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.9rem;
+}
+.adm-block-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--adm-line);
+}
+
+@media (max-width: 34rem) {
+  .adm-block-body {
+    padding-left: 0.7rem;
+    padding-right: 0.7rem;
+  }
+  .adm-block-foot .adm-btn {
     width: 100%;
   }
 }
