@@ -27,6 +27,8 @@
   max-width: 420px;
   box-sizing: border-box;
   margin: auto; /* centres it vertically whenever there is room */
+  /* Sized to be noticed without owning the screen. It was 95% of a 900px
+     viewport, most of that a 220px logo. */
   /* A whole week of dates is taller than a laptop viewport. Cap the card and
      let the day list scroll inside it, so the title and close button stay put
      instead of the whole page scrolling. dvh accounts for mobile browser
@@ -35,7 +37,7 @@
   max-height: calc(100dvh - 48px);
   display: flex;
   flex-direction: column;
-  padding: 28px 26px 20px;
+  padding: 20px 22px 16px;
   background: #eaf4fd;
   border: 3px solid #1b4f8a;
   border-radius: 20px;
@@ -75,10 +77,11 @@
   align-self: center;
   width: 100%;
   background: #fff;
-  border-radius: 14px;
-  padding: 10px 14px;
-  margin: 4px auto 18px;
-  max-width: 290px;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 2px auto 12px;
+  /* Was 290px, which rendered 220px tall — a quarter of the whole card. */
+  max-width: 172px;
 }
 
 .notice-logo {
@@ -94,11 +97,11 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0 auto 14px;
-  padding: 7px 20px;
+  margin: 0 auto 10px;
+  padding: 5px 15px;
   background: #fde3b0;
   border-radius: 999px;
-  font-size: 1.05rem;
+  font-size: 0.85rem;
   font-weight: 800;
   color: #14365c;
 }
@@ -111,8 +114,8 @@
 /* ── Headline ── */
 .notice-title {
   flex: none;
-  margin: 0 0 4px;
-  font-size: 2.1rem;
+  margin: 0 0 3px;
+  font-size: 1.5rem;
   font-weight: 900;
   line-height: 1.1;
   text-transform: uppercase;
@@ -121,8 +124,8 @@
 
 .notice-subtitle {
   flex: none;
-  margin: 0 0 18px;
-  font-size: 1rem;
+  margin: 0 0 12px;
+  font-size: 0.85rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -132,11 +135,11 @@
 /* ── Day rows ── */
 .notice-days {
   list-style: none;
-  margin: 0 0 16px;
+  margin: 0 0 12px;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   /* The one part that gives when the card runs out of height.
      min-height: 0 is what lets a flex item shrink enough to scroll. */
   flex: 0 1 auto;
@@ -154,12 +157,12 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 11px 12px;
+  gap: 7px;
+  padding: 7px 11px;
   background: #fff;
-  border: 2px solid #c3ddf3;
-  border-radius: 14px;
-  font-size: 1.25rem;
+  border: 1px solid #c3ddf3;
+  border-radius: 10px;
+  font-size: 1rem;
   font-weight: 800;
 }
 
@@ -201,46 +204,61 @@
   opacity: 0.45;
 }
 
-/* ── Phones ── */
+/* ── Phones ──
+   Every value here must be SMALLER than the base above. These overrides
+   once sat under a much larger desktop card, so several of them had become
+   larger than the thing they override — the logo was capped at 215px here
+   against a 172px base, which is why a phone showed the biggest logo of all. */
 @media (max-width: 480px) {
-  .notice-overlay { padding: 16px 12px; }
+  .notice-overlay { padding: 12px 10px; }
 
   .notice-card {
-    padding: 24px 18px 16px;
+    padding: 16px 14px 12px;
     border-radius: 16px;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
   }
 
-  .notice-logo-wrap { max-width: 215px; margin-bottom: 14px; }
+  .notice-logo-wrap {
+    max-width: 140px;
+    margin-bottom: 10px;
+    padding: 7px 10px;
+  }
 
   .notice-eyebrow {
-    font-size: 0.9rem;
-    padding: 6px 15px;
-    gap: 8px;
+    font-size: 0.78rem;
+    padding: 4px 12px;
+    gap: 7px;
+    margin-bottom: 8px;
   }
 
-  .notice-title { font-size: 1.6rem; }
-  .notice-subtitle { font-size: 0.85rem; margin-bottom: 14px; }
+  .notice-title { font-size: 1.3rem; }
+  .notice-subtitle { font-size: 0.78rem; margin-bottom: 10px; }
+
+  .notice-days { gap: 5px; margin-bottom: 10px; }
 
   .notice-day {
-    font-size: 1rem;
-    padding: 9px 10px;
-    gap: 6px;
+    font-size: 0.92rem;
+    padding: 6px 9px;
+    gap: 5px;
+    border-radius: 9px;
   }
 
-  .notice-card {
-    max-height: calc(100vh - 32px);
-    max-height: calc(100dvh - 32px);
-  }
+  .notice-link { padding: 7px 15px; font-size: 0.85rem; }
+  .notice-paws { display: none; }
 }
 
-/* Short screens — a laptop in landscape is the tight case, not a phone.
-   Claw back the decorative height first so the dates stay readable. */
-@media (max-height: 760px) {
-  .notice-logo-wrap { max-width: 200px; margin-bottom: 10px; }
-  .notice-title { font-size: 1.7rem; }
-  .notice-eyebrow { margin-bottom: 10px; }
-  .notice-subtitle { margin-bottom: 12px; }
-  .notice-days { gap: 8px; }
+/* Short screens. 820px catches a 1280x800 laptop, which is where the card was
+   still taking 80% of the view; above this it has room to breathe. Claw back
+   the decorative height first so the dates stay readable.
+   Same rule as the phone block: every value must be smaller than the base. */
+@media (max-height: 820px) {
+  .notice-logo-wrap { max-width: 128px; margin-bottom: 8px; }
+  .notice-title { font-size: 1.25rem; }
+  .notice-eyebrow { margin-bottom: 7px; font-size: 0.78rem; padding: 4px 12px; }
+  .notice-subtitle { margin-bottom: 9px; font-size: 0.78rem; }
+  .notice-days { gap: 5px; }
+  .notice-day { padding: 6px 10px; font-size: 0.93rem; }
   .notice-paws { display: none; }
 }
 
