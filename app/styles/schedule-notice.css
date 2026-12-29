@@ -8,7 +8,11 @@
   inset: 0;
   z-index: 900; /* above the page, below nothing else we use */
   display: flex;
-  align-items: center;
+  /* NOT align-items: center. Centring a card taller than the viewport pushes
+     its top above the scroll origin, where it cannot be reached — the close
+     button disappears off the top edge. flex-start plus margin:auto on the
+     card centres it when it fits and stays reachable when it does not. */
+  align-items: flex-start;
   justify-content: center;
   padding: 24px 16px;
   background: rgba(15, 39, 68, 0.55);
@@ -22,6 +26,15 @@
   width: 100%;
   max-width: 420px;
   box-sizing: border-box;
+  margin: auto; /* centres it vertically whenever there is room */
+  /* A whole week of dates is taller than a laptop viewport. Cap the card and
+     let the day list scroll inside it, so the title and close button stay put
+     instead of the whole page scrolling. dvh accounts for mobile browser
+     chrome; the vh line above it is the fallback. */
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  display: flex;
+  flex-direction: column;
   padding: 28px 26px 20px;
   background: #eaf4fd;
   border: 3px solid #1b4f8a;
@@ -58,6 +71,9 @@
 
 /* ── Logo ── */
 .notice-logo-wrap {
+  flex: none;
+  align-self: center;
+  width: 100%;
   background: #fff;
   border-radius: 14px;
   padding: 10px 14px;
@@ -73,6 +89,8 @@
 
 /* ── "Attention" pill ── */
 .notice-eyebrow {
+  flex: none;
+  align-self: center;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -92,6 +110,7 @@
 
 /* ── Headline ── */
 .notice-title {
+  flex: none;
   margin: 0 0 4px;
   font-size: 2.1rem;
   font-weight: 900;
@@ -101,6 +120,7 @@
 }
 
 .notice-subtitle {
+  flex: none;
   margin: 0 0 18px;
   font-size: 1rem;
   font-weight: 800;
@@ -116,7 +136,17 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  /* The one part that gives when the card runs out of height.
+     min-height: 0 is what lets a flex item shrink enough to scroll. */
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Room for the scrollbar so a row's border is never sliced by it. */
+.notice-days:not(:only-child) {
+  padding-right: 2px;
 }
 
 .notice-day {
@@ -125,7 +155,7 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 14px 12px;
+  padding: 11px 12px;
   background: #fff;
   border: 2px solid #c3ddf3;
   border-radius: 14px;
@@ -144,6 +174,7 @@
 /* Optional call-to-action link, set from /admin. Hidden unless the notice
    has both a link target and a label. */
 .notice-link-wrap {
+  flex: none;
   margin: 0 0 14px;
 }
 
@@ -163,6 +194,7 @@
 }
 
 .notice-paws {
+  flex: none;
   margin: 0;
   font-size: 0.95rem;
   letter-spacing: 0.4em;
@@ -191,9 +223,25 @@
 
   .notice-day {
     font-size: 1rem;
-    padding: 12px 10px;
+    padding: 9px 10px;
     gap: 6px;
   }
+
+  .notice-card {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+  }
+}
+
+/* Short screens — a laptop in landscape is the tight case, not a phone.
+   Claw back the decorative height first so the dates stay readable. */
+@media (max-height: 760px) {
+  .notice-logo-wrap { max-width: 200px; margin-bottom: 10px; }
+  .notice-title { font-size: 1.7rem; }
+  .notice-eyebrow { margin-bottom: 10px; }
+  .notice-subtitle { margin-bottom: 12px; }
+  .notice-days { gap: 8px; }
+  .notice-paws { display: none; }
 }
 
 /* ── Animation ── */
