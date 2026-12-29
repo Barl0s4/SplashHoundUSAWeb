@@ -6,6 +6,21 @@ import { DAY_KEYS, type Closure, type DayHours, type DayKey, type Hours, type Ho
 import { initialSaveState } from "../formState.ts";
 import { saveHours } from "./actions.ts";
 
+/**
+ * "Dec 24" for a collapsed summary. Built from the parts rather than
+ * new Date(iso), which parses as UTC and can show the day before.
+ */
+function shortDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+function dateRange(from: string, to: string): string {
+  const start = shortDate(from);
+  return from === to ? start : `${start} – ${shortDate(to)}`;
+}
+
 function newId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
@@ -73,22 +88,36 @@ export default function HoursForm({ initial, today }: { initial: Hours; today: s
   const [hours, setHours] = useState<Hours>(initial);
   const [state, formAction, pending] = useActionState(saveHours, initialSaveState);
 
-  const addOverride = () =>
+  // Collapsed by default: a holiday week is ~800px open, so two of them bury
+  // everything below. A block you just added opens, since you came here to fill it in.
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
+
+  const setOpen = (id: string, open: boolean) =>
+    setOpenIds((ids) => {
+      const next = new Set(ids);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  const addAndOpenOverride = () => {
+    const id = newId();
     setHours((h) => ({
       ...h,
       overrides: [
         ...h.overrides,
         {
-          id: newId(),
+          id,
           label: "",
           starts_on: today,
           ends_on: today,
-          // Starts as a copy of normal hours, so only the days that differ need touching.
           week: h.week.map((d) => ({ ...d })),
           highlight_days: [],
         },
       ],
     }));
+    setOpen(id, true);
+  };
 
   const setOverride = (id: string, patch: Partial<HoursOverride>) =>
     setHours((h) => ({
@@ -159,77 +188,94 @@ export default function HoursForm({ initial, today }: { initial: Hours; today: s
         )}
 
         {hours.overrides.map((override) => (
-          <div key={override.id} className="adm-panel" style={{ background: "#fbfcfe" }}>
-            <div className="adm-row" style={{ border: "none", padding: 0, background: "none" }}>
-              <label className="adm-field" style={{ flex: "2 1 12rem" }}>
-                <span className="adm-label">Name</span>
-                <input
-                  className="adm-input"
-                  type="text"
-                  value={override.label}
-                  maxLength={60}
-                  placeholder="Thanksgiving Hours"
-                  onChange={(e) => setOverride(override.id, { label: e.target.value })}
-                />
-              </label>
-              <label className="adm-field">
-                <span className="adm-label">First day</span>
-                <input
-                  className="adm-input"
-                  type="date"
-                  value={override.starts_on}
-                  onChange={(e) => setOverride(override.id, { starts_on: e.target.value })}
-                />
-              </label>
-              <label className="adm-field">
-                <span className="adm-label">Last day</span>
-                <input
-                  className="adm-input"
-                  type="date"
-                  value={override.ends_on}
-                  onChange={(e) => setOverride(override.id, { ends_on: e.target.value })}
-                />
-              </label>
-            </div>
+          <details
+            key={override.id}
+            className="adm-block"
+            open={openIds.has(override.id)}
+            onToggle={(e) => setOpen(override.id, e.currentTarget.open)}
+          >
+            <summary className="adm-block-summary">
+              <span className="adm-block-head">
+                <span className="adm-block-title">{override.label || "Untitled"}</span>
+                <span className="adm-block-dates">
+                  {dateRange(override.starts_on, override.ends_on)}
+                </span>
+              </span>
+              <span className="adm-block-toggle" aria-hidden="true" />
+            </summary>
 
-            <WeekEditor
-              week={override.week}
-              idPrefix={override.id}
-              onChange={(week) => setOverride(override.id, { week })}
-            />
-
-            <fieldset style={{ marginTop: "0.9rem" }}>
-              <legend className="adm-label">Highlight these days</legend>
-              <p className="adm-hint" style={{ marginTop: 0, marginBottom: "0.5rem" }}>
-                Shown in bold on the website. Use it for the days that are actually different.
-              </p>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem" }}>
-                {DAY_KEYS.map((day) => (
-                  <label key={day} className="adm-check">
-                    <input
-                      type="checkbox"
-                      checked={override.highlight_days.includes(day)}
-                      onChange={() => toggleHighlight(override.id, day)}
-                    />
-                    {day}
-                  </label>
-                ))}
+            <div className="adm-block-body">
+              <div className="adm-block-fields">
+                <label className="adm-field adm-field-wide">
+                  <span className="adm-label">Name</span>
+                  <input
+                    className="adm-input"
+                    type="text"
+                    value={override.label}
+                    maxLength={60}
+                    placeholder="Thanksgiving Hours"
+                    onChange={(e) => setOverride(override.id, { label: e.target.value })}
+                  />
+                </label>
+                <label className="adm-field">
+                  <span className="adm-label">First day</span>
+                  <input
+                    className="adm-input"
+                    type="date"
+                    value={override.starts_on}
+                    onChange={(e) => setOverride(override.id, { starts_on: e.target.value })}
+                  />
+                </label>
+                <label className="adm-field">
+                  <span className="adm-label">Last day</span>
+                  <input
+                    className="adm-input"
+                    type="date"
+                    value={override.ends_on}
+                    onChange={(e) => setOverride(override.id, { ends_on: e.target.value })}
+                  />
+                </label>
               </div>
-            </fieldset>
 
-            <div style={{ marginTop: "1rem" }}>
-              <button
-                type="button"
-                className="adm-btn adm-btn-quiet"
-                onClick={() => removeOverride(override.id)}
-              >
-                Remove “{override.label || "untitled"}”
-              </button>
+              <WeekEditor
+                week={override.week}
+                idPrefix={override.id}
+                onChange={(week) => setOverride(override.id, { week })}
+              />
+
+              <fieldset className="adm-block-highlight">
+                <legend className="adm-label">Highlight these days</legend>
+                <p className="adm-hint">
+                  Shown in bold on the website. Use it for the days that are actually different.
+                </p>
+                <div className="adm-check-row">
+                  {DAY_KEYS.map((day) => (
+                    <label key={day} className="adm-check">
+                      <input
+                        type="checkbox"
+                        checked={override.highlight_days.includes(day)}
+                        onChange={() => toggleHighlight(override.id, day)}
+                      />
+                      {day}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="adm-block-foot">
+                <button
+                  type="button"
+                  className="adm-btn adm-btn-quiet"
+                  onClick={() => removeOverride(override.id)}
+                >
+                  Remove these hours
+                </button>
+              </div>
             </div>
-          </div>
+          </details>
         ))}
 
-        <button type="button" className="adm-btn adm-btn-quiet" onClick={addOverride}>
+        <button type="button" className="adm-btn adm-btn-quiet" onClick={addAndOpenOverride}>
           + Add temporary hours
         </button>
       </div>
